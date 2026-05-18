@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do'konim</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --card: #ffffff;
+    --primary: #2563EB;
+    --primary-light: #EFF6FF;
+    --primary-dark: #1D4ED8;
+    --green: #16A34A;
+    --green-light: #F0FDF4;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --text: #1E293B;
+    --text2: #64748B;
+    --text3: #94A3B8;
+    --border: #E2E8F0;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Header */
+  .header { background: var(--primary); color: #fff; padding: 18px 20px 14px; position: sticky; top: 0; z-index: 100; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header-date { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .header-icon { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  /* Nav */
+  .nav { background: var(--card); border-top: 1px solid var(--border); position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; display: flex; z-index: 100; }
+  .nav-btn { flex: 1; padding: 10px 4px 8px; font-size: 10px; font-family: 'Nunito', sans-serif; color: var(--text2); background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: color 0.2s; }
+  .nav-btn .icon { font-size: 22px; }
+  .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+  /* Content */
+  .content { flex: 1; padding: 16px; padding-bottom: 80px; overflow-y: auto; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; }
+  .card-sm { background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 12px; }
+
+  /* Stat grid */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; }
+  .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .stat-value { font-size: 20px; font-weight: 700; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.blue { color: var(--primary); }
+
+  /* Section title */
+  .section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; margin-top: 4px; }
+
+  /* Product item */
+  .product-item { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  .product-emoji { width: 44px; height: 44px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .product-info { flex: 1; min-width: 0; }
+  .product-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-price { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .product-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-icon { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .btn-icon:hover { background: var(--border); }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .badge-ok { background: var(--green-light); color: var(--green); }
+  .badge-low { background: var(--amber-light); color: var(--amber); }
+  .badge-out { background: var(--red-light); color: var(--red); }
+
+  /* Form */
+  label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 5px; margin-top: 12px; font-weight: 600; }
+  label:first-child { margin-top: 0; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: 'Nunito', sans-serif; font-size: 14px; background: var(--bg); color: var(--text); outline: none; transition: border 0.2s; }
+  input:focus, select:focus { border-color: var(--primary); background: #fff; }
+
+  /* Buttons */
+  .btn { width: 100%; padding: 13px; border-radius: var(--radius-sm); border: none; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { opacity: 0.9; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+  /* Sale total box */
+  .total-box { background: var(--green-light); border-radius: var(--radius-sm); padding: 14px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0; }
+  .total-box .label { font-size: 13px; color: var(--green); font-weight: 600; }
+  .total-box .value { font-size: 22px; font-weight: 700; color: var(--green); }
+
+  /* History item */
+  .history-item { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .h-name { font-size: 14px; font-weight: 600; }
+  .h-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .h-sum { font-size: 16px; font-weight: 700; color: var(--green); text-align: right; }
+  .h-qty { font-size: 12px; color: var(--text2); text-align: right; margin-top: 3px; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: flex-end; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-width: 430px; animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .modal-close { float: right; background: var(--bg); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+
+  /* FAB */
+  .fab { position: fixed; bottom: 76px; right: calc(50% - 210px + 16px); width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(37,99,235,0.35); z-index: 99; transition: transform 0.15s; }
+  .fab:active { transform: scale(0.94); }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; }
+  .empty .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: #1E293B; color: #fff; padding: 10px 20px; border-radius: 40px; font-size: 13px; font-weight: 600; z-index: 300; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  .stock-edit { display: flex; align-items: center; gap: 8px; }
+  .stock-edit button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 18px; cursor: pointer; font-weight: 700; color: var(--text); }
+  .stock-edit span { min-width: 40px; text-align: center; font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <h1>🛒 Do'konim</h1>
+        <div class="header-date" id="header-date"></div>
+      </div>
+      <div class="header-icon">👤</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ASOSIY -->
+    <div class="tab active" id="tab-home">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">💰 Bugungi daromad</div>
+          <div class="stat-value green" id="stat-today-rev">0 so'm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">📦 Jami mahsulot</div>
+          <div class="stat-value blue" id="stat-total-prod">0 ta</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">⚠️ Kam qolgan</div>
+          <div class="stat-value amber" id="stat-low">0 ta</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🛍️ Bugun sotildi</div>
+          <div class="stat-value" id="stat-today-count">0 ta</div>
+        </div>
+      </div>
+      <div class="section-title">Oxirgi sotuvlar</div>
+      <div id="home-sales"></div>
+    </div>
+
+    <!-- MAHSULOTLAR -->
+    <div class="tab" id="tab-products">
+      <div class="section-title">Mahsulotlar ombori</div>
+      <div id="products-list"></div>
+      <div class="empty" id="products-empty" style="display:none">
+        <div class="empty-icon">📦</div>
+        Mahsulot yo'q. Qo'shish uchun + tugmasini bosing.
+      </div>
+    </div>
+
+    <!-- SOTISH -->
+    <div class="tab" id="tab-sell">
+      <div class="section-title">Sotuv qilish</div>
+      <div class="card">
+        <label>Mahsulot tanlang</label>
+        <select id="sell-select"></select>
+        <label>Miqdor (dona)</label>
+        <input type="number" id="sell-qty" value="1" min="1">
+        <div class="total-box">
+          <span class="label">💵 Jami summa:</span>
+          <span class="value" id="sell-total">0 so'm</span>
+        </div>
+        <button class="btn btn-green" onclick="confirmSale()">✅ Sottim — tasdiqlash</button>
+      </div>
+      <div class="section-title" style="margin-top:8px;">Bugungi sotuvlar</div>
+      <div id="sell-today-list"></div>
+    </div>
+
+    <!-- BACKUP -->
+    <div class="tab" id="tab-backup">
+      <div class="section-title">💾 Ma'lumotlarni saqlash</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px;">📤 Backup yaratish</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">Barcha mahsulotlar va sotuvlar JSON fayl sifatida telefoningizga yuklanadi. Xavfsiz joyda saqlang.</div>
+        <button class="btn btn-primary" onclick="exportBackup()">📥 Backup yuklab olish</button>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px;">📂 Backupdan tiklash</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">Oldin saqlangan backup faylini yuklang. <span style="color:var(--red);font-weight:600;">Eslatma: mavjud ma'lumotlar o'rniga tiklanadi!</span></div>
+        <label for="import-file" style="display:block;padding:12px;background:var(--bg);border:2px dashed var(--border);border-radius:var(--radius-sm);text-align:center;cursor:pointer;font-size:14px;color:var(--text2);margin-bottom:10px;">
+          📁 Faylni tanlash uchun bosing
+        </label>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(this)">
+        <div id="import-preview" style="display:none;" class="card-sm" style="margin-bottom:10px;"></div>
+        <button class="btn btn-green" id="import-confirm-btn" style="display:none;" onclick="confirmImport()">✅ Tiklashni tasdiqlash</button>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px;">📊 Hozirgi holat</div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:13px;color:var(--text2);">Mahsulotlar soni</span>
+          <span style="font-size:13px;font-weight:700;" id="bk-prod-count">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:13px;color:var(--text2);">Sotuvlar soni</span>
+          <span style="font-size:13px;font-weight:700;" id="bk-sales-count">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;">
+          <span style="font-size:13px;color:var(--text2);">So'nggi backup</span>
+          <span style="font-size:13px;font-weight:700;" id="bk-last-time">Hali yo'q</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISOBOT -->
+    <div class="tab" id="tab-report">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">💰 Jami daromad</div>
+          <div class="stat-value green" id="rep-total-rev">0 so'm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🛍️ Jami sotuvlar</div>
+          <div class="stat-value" id="rep-total-count">0 ta</div>
+        </div>
+      </div>
+      <div class="section-title">Sotuv tarixi</div>
+      <div id="report-list"></div>
+      <div class="empty" id="report-empty" style="display:none">
+        <div class="empty-icon">📊</div>
+        Hali sotuv amalga oshirilmagan.
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('home',this)">
+      <span class="icon">🏠</span>Asosiy
+    </button>
+    <button class="nav-btn" onclick="showTab('products',this)">
+      <span class="icon">📦</span>Mahsulot
+    </button>
+    <button class="nav-btn" onclick="showTab('sell',this)">
+      <span class="icon">🛍️</span>Sotish
+    </button>
+    <button class="nav-btn" onclick="showTab('report',this)">
+      <span class="icon">📊</span>Hisobot
+    </button>
+    <button class="nav-btn" onclick="showTab('backup',this)">
+      <span class="icon">💾</span>Backup
+    </button>
+  </nav>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="openAddModal()" title="Yangi mahsulot qo'shish">+</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add')">✕</button>
+    <div class="modal-title" id="modal-add-title">Yangi mahsulot</div>
+    <label>Mahsulot nomi</label>
+    <input type="text" id="add-name" placeholder="Masalan: Shakar 1 kg">
+    <label>Narxi (so'm)</label>
+    <input type="number" id="add-price" placeholder="12000" min="0">
+    <label>Ombordagi miqdor (dona)</label>
+    <input type="number" id="add-stock" placeholder="50" min="0">
+    <label>Emoji (ixtiyoriy)</label>
+    <input type="text" id="add-emoji" placeholder="🛒" maxlength="4">
+    <div style="margin-top:16px; display:flex; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-add')" style="flex:1">Bekor</button>
+      <button class="btn btn-primary" onclick="saveProduct()" style="flex:2" id="add-save-btn">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK MODAL -->
+<div class="modal-overlay" id="modal-stock">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-stock')">✕</button>
+    <div class="modal-title">Omborni to'ldirish</div>
+    <div id="stock-product-name" style="font-size:15px;color:var(--text2);margin-bottom:14px;"></div>
+    <label>Qo'shilayotgan miqdor (dona)</label>
+    <input type="number" id="stock-add-qty" value="10" min="1">
+    <div style="margin-top:16px; display:flex; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-stock')" style="flex:1">Bekor</button>
+      <button class="btn btn-primary" onclick="addStock()" style="flex:2">➕ Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-title">O'chirishni tasdiqlang</div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;">Bu mahsulotni o'chirmoqchimisiz?</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')" style="flex:1">Bekor</button>
+      <button class="btn btn-danger" onclick="confirmDelete()" style="flex:1">O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PKEY = 'dokon_v2_products';
+const SKEY = 'dokon_v2_sales';
+
+let products = [];
+let sales = [];
+let editId = null;
+let deleteId = null;
+let stockId = null;
+
+function load() {
+  try { products = JSON.parse(localStorage.getItem(PKEY)) || []; } catch(e) { products = []; }
+  try { sales = JSON.parse(localStorage.getItem(SKEY)) || []; } catch(e) { sales = []; }
+  if (!products.length) {
+    products = [
+      {id:1, name:'Shakar (1 kg)', price:12000, stock:50, emoji:'🍚'},
+      {id:2, name:'Un (2 kg)', price:18000, stock:30, emoji:'🌾'},
+      {id:3, name:'Yog\' (1 l)', price:25000, stock:8, emoji:'🫙'},
+      {id:4, name:'Tuz (1 kg)', price:5000, stock:2, emoji:'🧂'},
+      {id:5, name:'Shampun', price:22000, stock:0, emoji:'🧴'},
+    ];
+    save();
+  }
+}
+
+function save() {
+  localStorage.setItem(PKEY, JSON.stringify(products));
+  localStorage.setItem(SKEY, JSON.stringify(sales));
+}
+
+function fmt(n) { return Number(n).toLocaleString('uz-UZ') + ' so\'m'; }
+function today() { return new Date().toDateString(); }
+function todaySales() { return sales.filter(s => new Date(s.date).toDateString() === today()); }
+
+function stockBadge(s) {
+  if (s === 0) return '<span class="badge badge-out">Tugagan</span>';
+  if (s <= 5) return '<span class="badge badge-low">'+s+' ta qoldi</span>';
+  return '<span class="badge badge-ok">'+s+' ta</span>';
+}
+
+function renderHome() {
+  const ts = todaySales();
+  const rev = ts.reduce((a,s)=>a+s.total,0);
+  const low = products.filter(p=>p.stock>0&&p.stock<=5).length;
+  document.getElementById('stat-today-rev').textContent = fmt(rev);
+  document.getElementById('stat-total-prod').textContent = products.length+' ta';
+  document.getElementById('stat-low').textContent = low+' ta';
+  document.getElementById('stat-today-count').textContent = ts.length+' ta';
+  const el = document.getElementById('home-sales');
+  if (!ts.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🛍️</div>Bugun hali sotuv yo\'q</div>'; return; }
+  el.innerHTML = ts.slice(0,5).map(s=>`
+    <div class="history-item">
+      <div><div class="h-name">${s.productName}</div><div class="h-meta">${s.qty} ta × ${fmt(s.price)} · ${new Date(s.date).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}</div></div>
+      <div><div class="h-sum">${fmt(s.total)}</div></div>
+    </div>`).join('');
+}
+
+function renderProducts() {
+  const el = document.getElementById('products-list');
+  const empty = document.getElementById('products-empty');
+  if (!products.length) { el.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  el.innerHTML = products.map(p=>`
+    <div class="product-item">
+      <div class="product-emoji">${p.emoji||'📦'}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${fmt(p.price)}</div>
+      </div>
+      ${stockBadge(p.stock)}
+      <div class="product-actions">
+        <button class="btn-icon" title="Ombor to'ldirish" onclick="openStockModal(${p.id})">➕</button>
+        <button class="btn-icon" title="Tahrirlash" onclick="openEditModal(${p.id})">✏️</button>
+        <button class="btn-icon" title="O'chirish" onclick="openDeleteModal(${p.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderSell() {
+  const sel = document.getElementById('sell-select');
+  const avail = products.filter(p=>p.stock>0);
+  if (!avail.length) { sel.innerHTML='<option>Mahsulot yo\'q</option>'; } 
+  else { sel.innerHTML = avail.map(p=>`<option value="${p.id}">${p.emoji||'📦'} ${p.name} — ${fmt(p.price)}</option>`).join(''); }
+  updateTotal();
+  const ts = todaySales();
+  const el = document.getElementById('sell-today-list');
+  if (!ts.length) { el.innerHTML='<div style="font-size:13px;color:var(--text2);padding:8px 0;">Bugun sotuv yo\'q</div>'; return; }
+  el.innerHTML = ts.map(s=>`
+    <div class="history-item">
+      <div><div class="h-name">${s.productName}</div><div class="h-meta">${s.qty} ta · ${new Date(s.date).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}</div></div>
+      <div class="h-sum">${fmt(s.total)}</div>
+    </div>`).join('');
+}
+
+function updateTotal() {
+  const sel = document.getElementById('sell-select');
+  const qty = parseInt(document.getElementById('sell-qty').value)||1;
+  const pid = parseInt(sel.value);
+  const p = products.find(x=>x.id===pid);
+  document.getElementById('sell-total').textContent = p ? fmt(p.price*qty) : '0 so\'m';
+}
+
+function confirmSale() {
+  const sel = document.getElementById('sell-select');
+  const qty = parseInt(document.getElementById('sell-qty').value)||1;
+  const pid = parseInt(sel.value);
+  const p = products.find(x=>x.id===pid);
+  if (!p) { showToast('Mahsulot tanlanmadi!'); return; }
+  if (qty > p.stock) { showToast('⚠️ Omborda '+p.stock+' ta bor!'); return; }
+  p.stock -= qty;
+  sales.unshift({id:Date.now(), productId:p.id, productName:p.name, qty, price:p.price, total:p.price*qty, date:new Date().toISOString()});
+  save();
+  document.getElementById('sell-qty').value=1;
+  renderAll();
+  showToast('✅ '+p.name+' — '+qty+' ta sotildi!');
+}
+
+function renderReport() {
+  const totalRev = sales.reduce((a,s)=>a+s.total,0);
+  document.getElementById('rep-total-rev').textContent = fmt(totalRev);
+  document.getElementById('rep-total-count').textContent = sales.length+' ta';
+  const el = document.getElementById('report-list');
+  const empty = document.getElementById('report-empty');
+  if (!sales.length) { el.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  el.innerHTML = sales.slice(0,50).map(s=>`
+    <div class="history-item">
+      <div>
+        <div class="h-name">${s.productName}</div>
+        <div class="h-meta">${new Date(s.date).toLocaleDateString('uz-UZ')} · ${new Date(s.date).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <div>
+        <div class="h-sum">${fmt(s.total)}</div>
+        <div class="h-qty">${s.qty} ta</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderAll() {
+  renderHome();
+  renderProducts();
+  renderSell();
+  renderReport();
+  renderBackup();
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const fab = document.getElementById('fab-btn');
+  fab.style.display = name==='products' ? 'flex' : 'none';
+}
+
+function openAddModal() {
+  editId=null;
+  document.getElementById('modal-add-title').textContent='Yangi mahsulot';
+  document.getElementById('add-name').value='';
+  document.getElementById('add-price').value='';
+  document.getElementById('add-stock').value='';
+  document.getElementById('add-emoji').value='';
+  document.getElementById('add-save-btn').textContent='Saqlash';
+  openModal('modal-add');
+}
+
+function openEditModal(id) {
+  const p = products.find(x=>x.id===id);
+  if (!p) return;
+  editId=id;
+  document.getElementById('modal-add-title').textContent='Tahrirlash';
+  document.getElementById('add-name').value=p.name;
+  document.getElementById('add-price').value=p.price;
+  document.getElementById('add-stock').value=p.stock;
+  document.getElementById('add-emoji').value=p.emoji||'';
+  document.getElementById('add-save-btn').textContent='Yangilash';
+  openModal('modal-add');
+}
+
+function saveProduct() {
+  const name=document.getElementById('add-name').value.trim();
+  const price=parseInt(document.getElementById('add-price').value)||0;
+  const stock=parseInt(document.getElementById('add-stock').value)||0;
+  const emoji=document.getElementById('add-emoji').value.trim()||'📦';
+  if (!name) { showToast('Mahsulot nomini kiriting!'); return; }
+  if (editId) {
+    const p=products.find(x=>x.id===editId);
+    if (p) { p.name=name; p.price=price; p.stock=stock; p.emoji=emoji; }
+  } else {
+    products.push({id:Date.now(), name, price, stock, emoji});
+  }
+  save(); closeModal('modal-add'); renderAll();
+  showToast(editId ? '✅ Yangilandi!' : '✅ Qo\'shildi!');
+}
+
+function openStockModal(id) {
+  stockId=id;
+  const p=products.find(x=>x.id===id);
+  document.getElementById('stock-product-name').textContent=(p.emoji||'📦')+' '+p.name+' · hozir: '+p.stock+' ta';
+  document.getElementById('stock-add-qty').value=10;
+  openModal('modal-stock');
+}
+
+function addStock() {
+  const qty=parseInt(document.getElementById('stock-add-qty').value)||0;
+  const p=products.find(x=>x.id===stockId);
+  if (p && qty>0) { p.stock+=qty; save(); closeModal('modal-stock'); renderAll(); showToast('✅ '+qty+' ta qo\'shildi!'); }
+}
+
+function openDeleteModal(id) { deleteId=id; openModal('modal-delete'); }
+function confirmDelete() {
+  products=products.filter(x=>x.id!==deleteId);
+  save(); closeModal('modal-delete'); renderAll(); showToast('🗑️ O\'chirildi');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+const BKEY = 'dokon_v2_last_backup';
+let importData = null;
+
+function exportBackup() {
+  const data = { version:2, date: new Date().toISOString(), products, sales };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = 'dokon-backup-'+dateStr+'.json';
+  a.click(); URL.revokeObjectURL(url);
+  localStorage.setItem(BKEY, new Date().toLocaleString('uz-UZ'));
+  renderBackup();
+  showToast('✅ Backup yuklab olindi!');
+}
+
+function importBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.products || !data.sales) { showToast('❌ Noto\'g\'ri fayl!'); return; }
+      importData = data;
+      const prev = document.getElementById('import-preview');
+      prev.style.display='block';
+      prev.innerHTML = `
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">Fayl topildi:</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">📦 Mahsulotlar:</span><strong>${data.products.length} ta</strong></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:13px;">🛍️ Sotuvlar:</span><strong>${data.sales.length} ta</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="font-size:13px;">📅 Sana:</span><strong style="font-size:12px;">${data.date ? new Date(data.date).toLocaleDateString('uz-UZ') : '—'}</strong></div>`;
+      document.getElementById('import-confirm-btn').style.display='block';
+    } catch(err) { showToast('❌ Fayl o\'qib bo\'lmadi!'); }
+  };
+  reader.readAsText(file);
+}
+
+function confirmImport() {
+  if (!importData) return;
+  if (!confirm('Mavjud ma\'lumotlar o\'rniga tiklanadi. Davom etasizmi?')) return;
+  products = importData.products;
+  sales = importData.sales;
+  save();
+  importData = null;
+  document.getElementById('import-preview').style.display='none';
+  document.getElementById('import-confirm-btn').style.display='none';
+  document.getElementById('import-file').value='';
+  renderAll();
+  showToast('✅ Ma\'lumotlar tiklandi!');
+}
+
+function renderBackup() {
+  const el1 = document.getElementById('bk-prod-count');
+  const el2 = document.getElementById('bk-sales-count');
+  const el3 = document.getElementById('bk-last-time');
+  if (el1) el1.textContent = products.length+' ta';
+  if (el2) el2.textContent = sales.length+' ta';
+  if (el3) el3.textContent = localStorage.getItem(BKEY) || 'Hali yo\'q';
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+document.getElementById('sell-select').addEventListener('change', updateTotal);
+document.getElementById('sell-qty').addEventListener('input', updateTotal);
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('uz-UZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const fab=document.getElementById('fab-btn');
+fab.style.display='none';
+
+load();
+renderAll();
+</script>
+</body>
+</html>
